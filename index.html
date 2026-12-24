@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>梨子的每日健康与作息打卡</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-soft: #f0ede6;
+    --text: #1f2421;
+    --text-muted: #66706a;
+    --border: #e3dfd5;
+    --primary: #2f6f62;
+    --primary-dark: #23554b;
+    --primary-soft: #e6f1ee;
+    --accent: #c87a58;
+    --accent-soft: #f9ede6;
+    --water: #3a7ca5;
+    --water-soft: #e8f2f8;
+    --warn: #b26b00;
+    --warn-soft: #fdf3e1;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(31, 36, 33, 0.05);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 14px 14px 92px;
+  }
+
+  /* Header */
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--primary);
+    display: inline-block;
+  }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .date-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .date-btn:hover { background: #e5e0d6; }
+
+  .date-center {
+    flex: 1;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+  }
+  .badge.primary { background: var(--primary-soft); color: var(--primary-dark); }
+  .badge.accent { background: var(--accent-soft); color: #9c5234; }
+  .badge.water { background: var(--water-soft); color: #275c7d; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* Progress strip */
+  .progress-wrap {
+    margin-top: 12px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+    width: 0%;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Water tracker */
+  .water-group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 8px 0 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .water-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .water-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 62px;
+    justify-content: center;
+  }
+  .water-btn:hover { border-color: var(--water); }
+  .water-btn.done {
+    background: var(--water-soft);
+    border-color: var(--water);
+    color: #1f4f6e;
+  }
+  .water-cup { font-size: 13px; font-weight: 700; }
+  .water-time { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .water-btn.done .water-time { color: #1f4f6e; font-weight: 600; }
+
+  /* Standing desk tracker */
+  .stand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+  .stand-row.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .stand-row.done {
+    background: #f3f7f5;
+    border-color: #b7d3cb;
+  }
+
+  .stand-info { min-width: 140px; flex: 1; }
+  .stand-name { font-size: 13px; font-weight: 700; }
+  .stand-meta { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+  .stand-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { opacity: 0.92; }
+  .btn-soft {
+    background: var(--surface-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-soft:hover { background: #e6e1d7; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-danger {
+    background: #fbeae8;
+    color: #a6342a;
+    border: 1px solid #f0cbc6;
+  }
+
+  /* Timeline checklist */
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .mode-pill {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+  }
+  .mode-pill.active {
+    background: var(--surface);
+    color: var(--primary-dark);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .task-item:hover { border-color: #c7c1b5; }
+  .task-item.done {
+    background: #f5f7f6;
+    border-color: #dce5e2;
+  }
+  .task-item.highlight {
+    border-color: #d9a78f;
+    background: #fffaf7;
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid #b8c0bb;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: #fff;
+    transition: all 0.15s ease;
+  }
+  .task-item.done .check-box {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .task-time {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    margin-right: 4px;
+  }
+  .task-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .task-item.done .task-title {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .task-stamp {
+    font-size: 11px;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .task-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Textarea */
+  textarea, .sync-box {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+  }
+  textarea:focus, .sync-box:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  /* Workout cards */
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .week-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 2px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .week-cell.today {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    font-weight: 700;
+  }
+  .week-day { color: var(--text-muted); }
+  .week-plan { font-weight: 700; margin-top: 2px; color: var(--text); }
+  .week-wash { font-size: 10px; color: #9c5234; margin-top: 2px; }
+
+  .ex-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .ex-card.done { background: #f4f7f6; border-color: #cfe0da; }
+  .ex-name { font-size: 14px; font-weight: 700; }
+  .ex-spec { font-size: 12px; font-weight: 600; color: var(--primary-dark); margin-top: 2px; }
+  .ex-desc { font-size: 12.5px; color: var(--text); margin-top: 4px; }
+  .ex-warn {
+    font-size: 12px;
+    color: #9c5234;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 5px 8px;
+    margin-top: 6px;
+  }
+
+  .rest-timer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--primary-soft);
+    border: 1px solid #c5ddd6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .rest-display {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Play menu */
+  .play-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 560px) {
+    .play-grid { grid-template-columns: 1fr; }
+    .water-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .play-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .play-card.picked {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .play-title { font-size: 14px; font-weight: 700; }
+  .play-cat { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .play-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* Filter pills */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .filter-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* Stats & Chart */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .kpi-val { font-size: 20px; font-weight: 700; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .chart-box {
+    width: 100%;
+    height: 190px;
+  }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .history-table th, .history-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .history-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .table-scroll { overflow-x: auto; }
+
+  /* Bottom navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .nav-inner {
+    width: 100%;
+    max-width: 820px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: inherit;
+  }
+  .nav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .nav-icon { font-size: 16px; line-height: 1; }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #1f2421;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.38);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 90;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 16px; }
+  .modal p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .small-notice {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand"><span class="brand-dot"></span>梨子的每日打卡</div>
+      <button class="btn btn-soft btn-sm" id="btnToday">回到今天</button>
+    </div>
+    <div class="date-nav">
+      <button class="date-btn" id="btnPrevDay">‹ 前一天</button>
+      <div class="date-center" id="dateTitle">--</div>
+      <button class="date-btn" id="btnNextDay">后一天 ›</button>
+    </div>
+    <div class="badges" id="headerBadges"></div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>今日作息清单进度</span>
+        <span id="progressText">0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Today -->
+  <main class="view active" id="view-today">
+    <!-- Water Card -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">💧 喝水打卡（大红袍 / 温水）</h2>
+          <p class="card-sub">每杯约 300 mL；点一次记录当前时间，再点一次取消重置</p>
+        </div>
+        <span class="badge water" id="waterSummary">0 / 8 杯 · 0 mL</span>
+      </div>
+      <div class="water-group-label">
+        <span>上午（目标 4 杯）</span>
+        <span>08:30 – 12:00</span>
+      </div>
+      <div class="water-grid" id="waterMorning"></div>
+      <div class="water-group-label">
+        <span>下午（目标 4 杯）</span>
+        <span>13:00 – 17:45（16:00后少浓茶）</span>
+      </div>
+      <div class="water-grid" id="waterAfternoon"></div>
+    </section>
+
+    <!-- Standing Desk Card -->
+    <section class="card" id="standingCard">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🧍‍♀️ 站立办公计时</h2>
+          <p class="card-sub">点一次「开始」记录开始时间，再点一次「完成」自动算时长</p>
+        </div>
+        <span class="badge primary" id="standSummary">今日 0 分钟</span>
+      </div>
+      <div class="stand-list" id="standList"></div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-soft btn-sm" id="btnAddStand">+ 增加一次站立</button>
+        <span class="card-sub">建议每坐 45–60 分钟站 20–30 分钟，双脚平踩、别耸肩</span>
+      </div>
+    </section>
+
+    <!-- Daily Timeline Card -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📋 今日作息清单</h2>
+          <p class="card-sub" id="timelineHint">点击整行打勾，自动记录完成时间</p>
+        </div>
+        <div class="mode-switch" id="weekendModeWrap" style="display:none;">
+          <button class="mode-pill" data-wmode="home">在家陪娃</button>
+          <button class="mode-pill" data-wmode="out">外出一天</button>
+        </div>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+
+    <!-- Daily Notes -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📝 今日随记（便于复盘）</h2>
+          <p class="card-sub">可顺手记：起床困不困、体重/腰围、腋下或唇炎状态、刷牙配合度</p>
+        </div>
+      </div>
+      <textarea id="dailyNote" rows="3" placeholder="例：昨晚 23:10 睡着，早上精神还行；体重 64.1kg；刷牙用选恐龙法挺顺利…"></textarea>
+    </section>
+  </main>
+
+  <!-- VIEW 2: Workout -->
+  <section class="view" id="view-workout">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">一周轮换与洗头日</h2>
+          <p class="card-sub">单边 1.5 kg 哑铃一对 · 严禁跳跃、卷腹和屏气发力</p>
+        </div>
+      </div>
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="filter-row" id="workoutTabs">
+        <button class="filter-pill" data-wtype="A">A 日 · 下肢臀腿</button>
+        <button class="filter-pill" data-wtype="B">B 日 · 溜肩上肢核心</button>
+        <button class="filter-pill" data-wtype="C">C 日 · 舒缓拉伸休整</button>
+        <button class="filter-pill" data-wtype="OFFICE">办公微运动</button>
+      </div>
+      <div class="rest-timer">
+        <div>
+          <div style="font-size:12px; color:var(--primary-dark); font-weight:600;">组间休息倒计时</div>
+          <div class="rest-display" id="restDisplay">00:00</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnRest30">30 秒</button>
+          <button class="btn btn-primary btn-sm" id="btnRest60">60 秒</button>
+          <button class="btn btn-soft btn-sm" id="btnRestStop">停止</button>
+        </div>
+      </div>
+      <div id="workoutNotice" class="small-notice"></div>
+      <div id="exerciseList"></div>
+    </section>
+  </section>
+
+  <!-- VIEW 3: Play Menu -->
+  <section class="view" id="view-play">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🎲 3岁半陪玩选择菜单</h2>
+          <p class="card-sub">不用新买玩具，选一个点「今天玩这个」自动记入当天记录</p>
+        </div>
+        <button class="btn btn-accent btn-sm" id="btnRandomPlay">随机抽一个</button>
+      </div>
+      <div class="filter-row" id="playFilters">
+        <button class="filter-pill active" data-pcat="ALL">全部</button>
+        <button class="filter-pill" data-pcat="放电跑跳">放电跑跳</button>
+        <button class="filter-pill" data-pcat="车与恐龙">车与恐龙</button>
+        <button class="filter-pill" data-pcat="妈妈省力">妈妈省力躺平</button>
+        <button class="filter-pill" data-pcat="安静收心">安静收心</button>
+      </div>
+      <div id="todayPickedBox" class="small-notice" style="display:none;"></div>
+      <div class="play-grid" id="playGrid"></div>
+    </section>
+  </section>
+
+  <!-- VIEW 4: Stats & Sync -->
+  <section class="view" id="view-stats">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">📊 近 7 天数据概览</h2>
+          <p class="card-sub">基于当前设备已记录的数据实时计算</p>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card-sub" style="margin-bottom:6px; font-weight:600;">近 7 天喝水杯数（蓝）与站立分钟（绿 ÷10）</div>
+      <div class="chart-box" id="chartBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🔄 电脑 ↔ 手机数据互通</h2>
+          <p class="card-sub">数据默认保存在当前浏览器本地；通过备份文件或同步码 3 秒合并两边记录</p>
+        </div>
+      </div>
+      <div class="small-notice">
+        <strong>怎么在公司电脑和家里手机间同步？</strong><br />
+        下班前点「复制同步码」发到微信文件传输助手 → 回家手机打开本页面粘贴点「合并导入」。同一天的喝水时间、站立时长和勾选状态会智能合并，不会覆盖另一端已打的卡。
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" id="btnCopySync">复制同步码</button>
+        <button class="btn btn-soft btn-sm" id="btnExportJson">导出 JSON 备份</button>
+        <button class="btn btn-soft btn-sm" id="btnImportJsonBtn">导入 JSON 文件</button>
+        <button class="btn btn-soft btn-sm" id="btnExportCsv">导出 CSV 表格</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+      <textarea id="syncTextArea" class="sync-box" rows="3" placeholder="在这里粘贴另一台设备的同步码，然后点下方「合并导入」"></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" id="btnMergeSync">合并导入同步码</button>
+        <button class="btn btn-danger btn-sm" id="btnClearData">清空本地所有记录</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">🗓 历史打卡记录</h2>
+      </div>
+      <div class="table-scroll">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>喝水</th>
+              <th>站立</th>
+              <th>锻炼</th>
+              <th>清单</th>
+              <th>陪玩 / 备注</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="today"><span class="nav-icon">✅</span>今日打卡</button>
+    <button class="nav-btn" data-tab="workout"><span class="nav-icon">🏋️‍♀️</span>锻炼详解</button>
+    <button class="nav-btn" data-tab="play"><span class="nav-icon">🎲</span>陪玩菜单</button>
+    <button class="nav-btn" data-tab="stats"><span class="nav-icon">📊</span>数据同步</button>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Modal -->
+<div class="modal-mask" id="confirmModal">
+  <div class="modal">
+    <h3 id="modalTitle">确认操作</h3>
+    <p id="modalDesc">确定要继续吗？</p>
+    <div class="modal-actions">
+      <button class="btn btn-soft btn-sm" id="modalCancel">取消</button>
+      <button class="btn btn-danger btn-sm" id="modalOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'lizi_daily_wellness_v1';
+  const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const HAIR_WASH_DAYS = [2, 4, 0]; // 周二、周四、周日
+
+  const DEFAULT_WEEK_PLAN = {
+    1: { type: 'A', label: 'A日下肢' },
+    2: { type: 'B', label: 'B日上肢' },
+    3: { type: 'C', label: 'C日拉伸' },
+    4: { type: 'A', label: 'A日下肢' },
+    5: { type: 'B', label: 'B日上肢' },
+    6: { type: 'A', label: 'A/C弹性' },
+    0: { type: 'C', label: 'C日拉伸' }
+  };
+
+  const WORKOUT_DATA = {
+    A: {
+      title: 'A 日 · 下肢与臀腿（约 20 分钟）',
+      notice: '使用一对 1.5 kg 哑铃。全程严禁跳跃、卷腹和屏气；用力起身/抬髋时呼气并轻提盆底肌（像憋尿一样轻轻上收）。',
+      exercises: [
+        { id: 'A1', name: '热身激活', spec: '2 分钟', desc: '原地不离地摆臂高抬膝 + 髋关节画圈 + 肩部向后绕环。', warn: '身体微微发热即可，不要喘粗气或跳起来。' },
+        { id: 'A2', name: '哑铃高脚杯深蹲', spec: '12 次 × 2 组 · 组间歇 60 秒', desc: '双手托住一只 1.5 kg 哑铃贴胸前，双脚略宽于肩。吸气臀部往后坐下蹲，呼气脚后跟蹬地起身并轻收盆底肌。', warn: '膝盖顺着脚尖方向走、不内扣；腰背保持平直不塌腰。' },
+        { id: 'A3', name: '负重臀桥', spec: '15 次 × 2 组 · 组间歇 60 秒', desc: '仰卧屈膝踩稳地面，两只哑铃横放髋前双手扶稳。呼气夹紧臀部抬髋至肩-髋-膝成直线，顶峰停 1 秒慢落。', warn: '发力点在臀部和大腿后侧，别顶肚子借力反弓腰。' },
+        { id: 'A4', name: '哑铃罗马尼亚硬拉', spec: '12 次 × 2 组 · 组间歇 60 秒', desc: '双手各握哑铃贴大腿前，膝微屈固定。吸气屈髋向后推臀，哑铃滑到小腿中段有牵拉感时，呼气夹臀站直。', warn: '背部全程像门板一样直，绝不弓腰。' },
+        { id: 'A5', name: '下肢拉伸收尾', spec: '3 分钟', desc: '扶墙拉脚背伸展大腿前侧（每侧30s）+ 仰卧“4字”臀部拉伸（每侧30s）+ 小腿靠墙拉伸（每侧30s）。', warn: '拉到微酸紧即可，不要猛拉憋气。' },
+        { id: 'A6', name: '凯格尔运动', spec: '10 次 × 2 组 · 组间歇 30 秒', desc: '平躺屈膝放松腹部，呼气轻轻上提盆底肌保持 5 秒，吸气完全放松 5 秒。', warn: '不夹臀、不憋气、不大腿内侧用劲。' }
+      ]
+    },
+    B: {
+      title: 'B 日 · 溜肩改善与上肢核心（约 20 分钟）',
+      notice: '腋下彻底愈合后再开始 B 日；若抬手仍扯痛，当天先换成 A 日或 C 日。同样严禁屏气和传统卷腹。',
+      exercises: [
+        { id: 'B1', name: '上肢热身', spec: '2 分钟', desc: '肩部向后大幅绕环、颈部左右轻缓侧倾、双臂轻松扩胸。', warn: '动作放慢，先唤醒肩胛骨。' },
+        { id: 'B2', name: '哑铃侧平举（溜肩核心）', spec: '12 次 × 2 组 · 组间歇 60 秒', desc: '各握 1.5 kg 垂于体侧，肘微屈。呼气用肩膀中束把手臂抬至与肩同高（略偏前15°更护肩），停 1 秒慢落。', warn: '全程沉肩不耸肩！别用脖子上方斜方肌硬拽。' },
+        { id: 'B3', name: '俯身哑铃划船', spec: '12 次 × 2 组 · 组间歇 60 秒', desc: '屈髋俯身约 45°、背挺直，呼气把哑铃往腰际两侧拉，感受后背中间夹紧，慢放回位。', warn: '收紧核心护住下腰，手肘贴近身体往后拉。' },
+        { id: 'B4', name: '俯身哑铃臂屈伸（大臂后侧）', spec: '12 次 × 2 组 · 组间歇 60 秒', desc: '微俯身，大臂贴紧体侧抬平不动，呼气伸直小臂向后推哑铃，顶峰停 1 秒慢回。', warn: '只有小臂动，大臂别晃，专注收紧大臂后侧。' },
+        { id: 'B5', name: '死虫式（安全核心）', spec: '每侧 8 次 × 2 组 · 组间歇 60 秒', desc: '仰卧屈髋屈膝 90°，双臂垂直天花板，下腰全程轻贴垫子。呼气对侧手脚缓慢伸出不触地，吸气收回换边。', warn: '比卷腹安全得多；一旦下腰拱起或肚子鼓包就缩小幅度。' },
+        { id: 'B6', name: '肩颈拉伸 + 凯格尔', spec: '4–5 分钟', desc: '斜方肌侧颈拉伸（每侧30s）+ 扶门框扩胸拉伸 + 凯格尔运动 10 次 × 2 组。', warn: '晚上做完更容易放松入睡。' }
+      ]
+    },
+    C: {
+      title: 'C 日 · 舒缓拉伸与休整（约 10–12 分钟）',
+      notice: '适合周三、周日或带娃特别累的日子，不追求出汗，重点把久坐久站紧绷的肩颈和髋部松开。',
+      exercises: [
+        { id: 'C1', name: '猫牛式', spec: '10 次缓慢呼吸', desc: '四足跪姿，吸气微抬头塌腰，呼气含胸拱背拉长整条脊柱。', warn: '配合深呼吸放慢节奏。' },
+        { id: 'C2', name: '仰卧抱膝 / 脊柱轻扭转', spec: '每侧 30 秒', desc: '放松下背和久坐发紧的臀髋，动作轻柔。', warn: '双肩尽量贴住垫子。' },
+        { id: 'C3', name: '“4 字”臀部 + 大腿后侧拉伸', spec: '每侧 30 秒', desc: '缓解站立办公后的臀腿酸胀。', warn: '保持自然呼吸不憋气。' },
+        { id: 'C4', name: '靠墙收下巴 + 扩胸站立', spec: '30 秒 × 2 组', desc: '后脑勺、肩背、臀贴墙，下巴轻收（像挤双下巴）。', warn: '改善圆肩含胸和溜肩视觉感。' },
+        { id: 'C5', name: '凯格尔运动', spec: '10 次 × 2 组', desc: '呼气轻轻上提保持 5 秒，吸气完全放松 5 秒。', warn: '日常最温和的盆底肌养护。' }
+      ]
+    },
+    OFFICE: {
+      title: '办公微运动（每次 2 分钟，穿插在站坐交替间）',
+      notice: '不流汗、不尴尬、不压迫盆底，工位旁就能悄悄做，每天 2–3 次。',
+      exercises: [
+        { id: 'O1', name: '靠墙收下巴挺背', spec: '保持 30 秒', desc: '后脑、肩背、臀部贴墙站直，下巴轻轻水平后收。', warn: '别抬头也别低头，眼睛平视前方。' },
+        { id: 'O2', name: '肩胛骨后缩', spec: '12 次', desc: '双手自然下垂或叉腰，呼气把两侧肩胛骨往脊柱中间轻夹紧停 2 秒。', warn: '肩膀下沉，别往上耸。' },
+        { id: 'O3', name: '站姿提踵', spec: '20 次', desc: '扶桌缓慢踮起脚尖到最高点，停 1 秒再慢落。', warn: '促进下肢静脉回流，缓解久站酸胀。' },
+        { id: 'O4', name: '双臂扩胸 + 远眺 20 秒', spec: '10 次 + 20 秒', desc: '双肘弯 90°向外轻展打开胸腔，再看 6 米以外远处 20 秒。', warn: '缓解写代码圆肩和用眼疲劳。' }
+      ]
+    }
+  };
+
+  const PLAY_IDEAS = [
+    { id: 'p1', cat: '放电跑跳', title: '客厅枕头跨栏 / 地板岩浆', desc: '抱枕毛巾铺“小桥”，脚不踩地板，把恐龙护送到对面。' },
+    { id: 'p2', cat: '放电跑跳', title: '抓尾巴大作战', desc: '裤腰塞条纸巾或毛巾追着扯掉互换，10 分钟就能放电出汗。' },
+    { id: 'p3', cat: '放电跑跳', title: '红灯停、绿灯行', desc: '喊“绿灯开/黄灯慢/红灯停”，练听指令和刹车规则感。' },
+    { id: 'p4', cat: '放电跑跳', title: '纸团投篮', desc: '洗衣篮放对面轮流投揉皱的废纸团，按颜色或远近计分。' },
+    { id: 'p5', cat: '放电跑跳', title: '室内寻宝（冷/暖/烫）', desc: '藏 3–5 只恐龙或小车，只提示离得远近让他自己找。' },
+    { id: 'p6', cat: '车与恐龙', title: '胶带车道 / 编号停车场', desc: '美纹纸贴马路和 1–5 号车位，收玩具直接“送车回自己车位”。' },
+    { id: 'p7', cat: '车与恐龙', title: '洗车场 / 救援中心', desc: '小车排队用干毛巾擦灰加油，让恐龙当救援队拖抛锚车。' },
+    { id: 'p8', cat: '车与恐龙', title: '恐龙分类 + 猜哪只不见了', desc: '按大小/颜色/会飞会跑排队，闭眼藏一只让他猜。' },
+    { id: 'p9', cat: '车与恐龙', title: '过桥承重挑战', desc: '用积木、纸杯和书搭桥，猜能站几只恐龙或开几辆车才塌。' },
+    { id: 'p10', cat: '车与恐龙', title: '商店买东西 / 餐厅点单', desc: '积木恐龙当顾客，练排队、请、谢谢、先付钱再拿东西。' },
+    { id: 'p11', cat: '妈妈省力', title: '“我是山洞 / 大桥”', desc: '你躺或坐靠墙把腿弯成桥洞，让他推车钻洞开“盘山公路”。' },
+    { id: 'p12', cat: '妈妈省力', title: '背部画图猜猜乐', desc: '他在你背上画圆/数字/汽车/恐龙你猜，再换你画他背上。' },
+    { id: 'p13', cat: '妈妈省力', title: '医生看病（妈妈当病人）', desc: '你闭眼躺好当病人，让他用玩具听诊器给你量体温哄睡。' },
+    { id: 'p14', cat: '妈妈省力', title: '手电筒影子剧场', desc: '关灯照墙用恐龙和手势摆大影子编故事，安静又省力。' },
+    { id: 'p15', cat: '妈妈省力', title: '听歌做动作指挥官', desc: '早点放 Super Simple Songs，你坐着喊动物走或 Freeze 停住。' },
+    { id: 'p16', cat: '安静收心', title: '棉签 / 手指点画', desc: '废纸上用棉签给“恐龙下彩色雨”，画完刚好过渡去洗澡。' },
+    { id: 'p17', cat: '安静收心', title: '绘本故意念错找不同', desc: '故意说“大老虎喵喵叫”让他笑着纠正，或找每页的小汽车。' },
+    { id: 'p18', cat: '安静收心', title: '磁力片限时搭车库', desc: '定 5 分钟沙漏，看车库建好前能停进去几辆车。' },
+    { id: 'p19', cat: '安静收心', title: '超轻黏土搓路 / 恐龙蛋', desc: '搓长条当马路、揉圆球藏小玩具当恐龙蛋切开寻宝。' },
+    { id: 'p20', cat: '安静收心', title: '分工收玩具小比赛', desc: '“我送恐龙回家，你送小车回家，看谁先到家！”按颜色收也管用。' }
+  ];
+
+  // App state
+  let db = loadDb();
+  let currentDate = formatDate(new Date());
+  let selectedWorkoutTab = getDayMeta(currentDate).workoutType;
+  let playFilter = 'ALL';
+  let restInterval = null;
+  let restRemaining = 0;
+  let standTicker = null;
+  let pendingConfirmFn = null;
+
+  function loadDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return { days: {} };
+  }
+
+  function saveDb() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (e) {}
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatDate(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function parseDate(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function nowHHMM() {
+    const d = new Date();
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function getDayMeta(dateStr) {
+    const d = parseDate(dateStr);
+    const dow = d.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const isHairWash = HAIR_WASH_DAYS.includes(dow);
+    const plan = DEFAULT_WEEK_PLAN[dow];
+    return {
+      dateStr,
+      dow,
+      weekdayName: WEEKDAYS[dow],
+      isWeekend,
+      isHairWash,
+      workoutType: plan.type,
+      workoutShort: plan.label
+    };
+  }
+
+  function ensureDay(dateStr) {
+    if (!db.days[dateStr]) {
+      const meta = getDayMeta(dateStr);
+      db.days[dateStr] = {
+        waterMorning: [null, null, null, null],
+        waterAfternoon: [null, null, null, null],
+        standing: meta.isWeekend ? [] : [
+          { id: 's1', label: '上午站立 1', start: null, end: null, mins: 0, startTs: null },
+          { id: 's2', label: '下午站立 1', start: null, end: null, mins: 0, startTs: null },
+          { id: 's3', label: '下午站立 2', start: null, end: null, mins: 0, startTs: null }
+        ],
+        tasks: {}, // key -> HH:MM
+        exercises: {}, // key -> true
+        playedIds: [],
+        weekendMode: 'home',
+        note: ''
+      };
+    }
+    return db.days[dateStr];
+  }
+
+  function getTasksForDay(meta, dayData) {
+    const washText = meta.isHairWash ? '（今天洗头！时间放宽，吹发前涂玫瑰精油、Z字分缝）' : '（常规冲洗）';
+    const wShort = meta.workoutType === 'A' ? 'A日下肢臀腿' : meta.workoutType === 'B' ? 'B日溜肩上肢核心' : 'C日舒缓拉伸休整';
+
+    if (!meta.isWeekend) {
+      return [
+        { id: 't_wake', time: '07:40', title: '起床洗漱护肤', note: '大白罐 + CPB 长管隔离 + 纯白凡士林涂唇（别撕干皮）' },
+        { id: 't_out', time: '08:00', title: '出门通勤', note: '随身带纯白凡士林' },
+        { id: 't_bfast', time: '08:30–09:00', title: '吃早餐', note: '2个水煮蛋（1蛋黄）+ 奶（逐步换低脂/减半）；吃完轻蘸嘴唇补纯凡士林' },
+        { id: 't_micro1', time: '上午', title: '办公微运动 1 次（2 分钟）', note: '靠墙收下巴30s + 肩胛后缩12次 + 提踵20次' },
+        { id: 't_heat', time: '11:20', title: '热饭（忍住解压替代动作）', note: '按指腹 / 喝温水 / 伸懒腰，不剪分叉、不抠鬓角头皮' },
+        { id: 't_lunch', time: '11:30–12:00', title: '午饭', note: '先吃蛋白和蔬菜；饭后纸巾轻蘸干嘴唇补纯凡士林 + 适乐肤乳液' },
+        { id: 't_dish', time: '12:00–12:10', title: '洗碗及其他', note: '站立走动几分钟消食' },
+        { id: 't_eng', time: '12:10–12:40', title: '赖世雄英语 1 篇', note: '初/中/高级任选，约 27–30 分钟' },
+        { id: 't_nap', time: '12:40–13:00', title: '午休', note: '戴草莓熊眼罩纯遮光放松，放下手机' },
+        { id: 't_micro2', time: '下午', title: '办公微运动 1–2 次', note: '提踵20次 + 扩胸10次 + 远眺20s；真饿垫少量水果/坚果' },
+        { id: 't_home', time: '18:10–20:00', title: '到家 · 晚饭 · 陪娃玩', note: '去「陪玩菜单」抽 1–2 个游戏；晚餐少喝含糖汽水' },
+        { id: 't_bath_k', time: '20:00', title: '小孩洗澡抹香 + 穿睡衣', note: '大白罐从头到脚；延续躲被子只露脑袋玩够主动穿' },
+        { id: 't_brush', time: '20:30', title: '收玩具 + 零嘴 + 刷牙 + 动画', note: '游戏化分工收玩具；刷牙给选择权占住手；Super Simple Songs 5集' },
+        { id: 't_ksleep', time: '21:00', title: '小孩去奶奶房间睡觉', note: '切回自己的夜间时间' },
+        { id: 't_work', time: '21:00–21:25', title: `晚间锻炼：${wShort}`, note: '去「锻炼详解」看动作和注意点；严禁跑跳/卷腹/屏气', highlight: true },
+        { id: 't_shower', time: '21:25–22:00', title: `洗澡与护理 ${meta.isHairWash ? '· 洗头日' : ''}`, note: `${washText}；大白罐 + 厚涂纯凡士林 + 按需腋下/鬓角收尾药膏`, highlight: meta.isHairWash },
+        { id: 't_self', time: '22:00–22:45', title: '自我提升 / 高质量放松', note: '少刷无脑短剧，听长内容（@米三汉/@王小窗/@杜茹慧）或复盘笔记' },
+        { id: 't_sleep', time: '22:45–23:00', title: '戴花王蒸汽眼罩 · 准备睡觉', note: '放下手机，目标 23:00 入睡' }
+      ];
+    }
+
+    const isOut = dayData.weekendMode === 'out';
+    return [
+      { id: 'w_wake', time: '早晨', title: '起床洗漱护肤 + 早餐', note: '大白罐 + 纯白凡士林；出门前加涂 CPB 长管隔离防晒' },
+      isOut
+        ? { id: 'w_day', time: '白天', title: '外出陪玩一整天（约 16–17 点回家）', note: '随身带水杯和纯凡士林；逛超市/外食多挑蛋白蔬菜少油炸' }
+        : { id: 'w_day', time: '白天', title: '在家陪娃（除吃饭上厕所外全程）', note: '每 2 小时切换静玩/动玩/绘本；间隙做靠墙拉伸喝水' },
+      { id: 'w_eve', time: '17:00–20:00', title: '回家洗手 + 晚饭 + 收心陪玩', note: '切轻柔游戏（绘本、拼图、慢搭积木）过渡到洗澡' },
+      { id: 't_bath_k', time: '20:00', title: '小孩洗澡抹香 + 穿睡衣', note: '大白罐从头到脚；躲被子游戏等他主动说穿衣' },
+      { id: 't_brush', time: '20:30', title: '收玩具 + 零嘴 + 刷牙 + 动画', note: '游戏化收玩具；刷牙给选择权减少蹬脸；Super Simple Songs 5集' },
+      { id: 't_ksleep', time: '21:00', title: '小孩去奶奶房间睡觉', note: '切回自己模式' },
+      { id: 't_work', time: '21:00–21:25', title: `晚间锻炼/休整：${wShort}`, note: '看体力选 A/B 或只做 C 日拉伸 + 凯格尔', highlight: true },
+      { id: 't_shower', time: '21:25–22:00', title: `洗澡与护理 ${meta.isHairWash ? '· 洗头日' : ''}`, note: `${washText}；大白罐 + 嘴唇厚涂纯凡士林`, highlight: meta.isHairWash },
+      { id: 't_self', time: '22:00–22:45', title: '自我提升 / 放松', note: '听人文历史长内容或看书笔记，少刷短剧' },
+      { id: 't_sleep', time: '22:45–23:00', title: '戴花王蒸汽眼罩 · 23:00 睡觉', note: meta.dow === 0 ? '周日晚顺便准备周一要带的饭' : '放下手机早点睡' }
+    ];
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function openConfirm(title, desc, onOk) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').textContent = desc;
+    pendingConfirmFn = onOk;
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  function renderHeader() {
+    const meta = getDayMeta(currentDate);
+    const dayData = ensureDay(currentDate);
+    const [y, m, d] = currentDate.split('-');
+    document.getElementById('dateTitle').textContent = `${y}年${Number(m)}月${Number(d)}日 · ${meta.weekdayName}`;
+
+    const badges = [];
+    badges.push(`<span class="badge ${meta.isWeekend ? 'accent' : 'primary'}">${meta.isWeekend ? '周末' : '工作日'}</span>`);
+    badges.push(`<span class="badge primary">锻炼：${meta.workoutShort}</span>`);
+    if (meta.isHairWash) badges.push(`<span class="badge accent">🧴 今日洗头日</span>`);
+    if (currentDate === formatDate(new Date())) badges.push(`<span class="badge water">今天</span>`);
+    document.getElementById('headerBadges').innerHTML = badges.join('');
+
+    const tasks = getTasksForDay(meta, dayData);
+    const doneCount = tasks.filter(t => dayData.tasks[t.id]).length;
+    const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+    document.getElementById('progressText').textContent = `${doneCount} / ${tasks.length} (${pct}%)`;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+  }
+
+  function renderWater() {
+    const dayData = ensureDay(currentDate);
+    const renderRow = (elId, arr, period, labelPrefix) => {
+      const container = document.getElementById(elId);
+      container.innerHTML = arr.map((t, i) => `
+        <button class="water-btn ${t ? 'done' : ''}" data-period="${period}" data-idx="${i}">
+          <span class="water-cup">${t ? '💧 ' : ''}${labelPrefix}${i + 1}杯</span>
+          <span class="water-time">${t ? t : '点击记录'}</span>
+        </button>
+      `).join('');
+    };
+    renderRow('waterMorning', dayData.waterMorning, 'waterMorning', '上午');
+    renderRow('waterAfternoon', dayData.waterAfternoon, 'waterAfternoon', '下午');
+
+    const total = dayData.waterMorning.filter(Boolean).length + dayData.waterAfternoon.filter(Boolean).length;
+    document.getElementById('waterSummary').textContent = `${total} / 8 杯 · ${total * 300} mL`;
+  }
+
+  function formatElapsed(startTs) {
+    const secs = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${pad(m)}:${pad(s)}`;
+  }
+
+  function renderStanding() {
+    const meta = getDayMeta(currentDate);
+    const dayData = ensureDay(currentDate);
+    const list = document.getElementById('standList');
+    const card = document.getElementById('standingCard');
+    card.style.display = 'block';
+
+    if (!dayData.standing.length) {
+      list.innerHTML = `<div class="card-sub">${meta.isWeekend ? '周末无固定站立办公安排，需要时可点下方「增加一次站立」。' : '点击下方按钮添加站立时段。'}</div>`;
+    } else {
+      list.innerHTML = dayData.standing.map((s, idx) => {
+        const isActive = !!s.start && !s.end;
+        const isDone = !!s.start && !!s.end;
+        let metaText = '未开始 · 点一次开始计时';
+        if (isActive) {
+          metaText = `开始 ${s.start} · 进行中 ${s.startTs ? formatElapsed(s.startTs) : ''}`;
+        } else if (isDone) {
+          metaText = `${s.start} – ${s.end} · 共 ${s.mins} 分钟`;
+        }
+        return `
+          <div class="stand-row ${isActive ? 'active' : isDone ? 'done' : ''}">
+            <div class="stand-info">
+              <div class="stand-name">${s.label}</div>
+              <div class="stand-meta" data-stand-meta="${s.id}">${metaText}</div>
+            </div>
+            <div class="stand-actions">
+              ${isActive
+                ? `<button class="btn btn-accent btn-sm" data-stand-action="finish" data-idx="${idx}">完成站立</button>`
+                : isDone
+                  ? `<button class="btn btn-soft btn-sm" data-stand-action="reset" data-idx="${idx}">重置</button>`
+                  : `<button class="btn btn-primary btn-sm" data-stand-action="start" data-idx="${idx}">开始站立</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const totalMins = dayData.standing.reduce((sum, s) => sum + (s.mins || 0), 0);
+    document.getElementById('standSummary').textContent = `今日 ${totalMins} 分钟`;
+
+    // Ticker for live elapsed
+    const hasActive = dayData.standing.some(s => s.start && !s.end && s.startTs);
+    if (standTicker) { clearInterval(standTicker); standTicker = null; }
+    if (hasActive) {
+      standTicker = setInterval(() => {
+        dayData.standing.forEach(s => {
+          if (s.start && !s.end && s.startTs) {
+            const el = document.querySelector(`[data-stand-meta="${s.id}"]`);
+            if (el) el.textContent = `开始 ${s.start} · 进行中 ${formatElapsed(s.startTs)}`;
+          }
+        });
+      }, 1000);
+    }
+  }
+
+  function renderTimeline() {
+    const meta = getDayMeta(currentDate);
+    const dayData = ensureDay(currentDate);
+    const wWrap = document.getElementById('weekendModeWrap');
+    wWrap.style.display = meta.isWeekend ? 'inline-flex' : 'none';
+    wWrap.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wmode === dayData.weekendMode);
+    });
+
+    const tasks = getTasksForDay(meta, dayData);
+    const list = document.getElementById('taskList');
+    list.innerHTML = tasks.map(t => {
+      const doneAt = dayData.tasks[t.id];
+      return `
+        <div class="task-item ${doneAt ? 'done' : ''} ${t.highlight && !doneAt ? 'highlight' : ''}" data-task-id="${t.id}">
+          <div class="check-box">${doneAt ? '✓' : ''}</div>
+          <div class="task-body">
+            <div class="task-top">
+              <div><span class="task-time">${t.time}</span><span class="task-title">${t.title}</span></div>
+              ${doneAt ? `<span class="task-stamp">✓ ${doneAt}</span>` : ''}
+            </div>
+            <div class="task-note">${t.note}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderNote() {
+    const dayData = ensureDay(currentDate);
+    document.getElementById('dailyNote').value = dayData.note || '';
+  }
+
+  function renderWorkout() {
+    const meta = getDayMeta(currentDate);
+    const dayData = ensureDay(currentDate);
+
+    // 7-day strip Mon -> Sun
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    document.getElementById('weekStrip').innerHTML = order.map(dow => {
+      const isToday = dow === meta.dow;
+      const wash = HAIR_WASH_DAYS.includes(dow);
+      return `
+        <div class="week-cell ${isToday ? 'today' : ''}">
+          <div class="week-day">${WEEKDAYS[dow]}</div>
+          <div class="week-plan">${DEFAULT_WEEK_PLAN[dow].label.replace('日', '')}</div>
+          <div class="week-wash">${wash ? '洗头' : '&nbsp;'}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.querySelectorAll('#workoutTabs .filter-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.wtype === selectedWorkoutTab);
+    });
+
+    const data = WORKOUT_DATA[selectedWorkoutTab];
+    document.getElementById('workoutNotice').textContent = data.notice;
+    document.getElementById('exerciseList').innerHTML = data.exercises.map(ex => {
+      const done = !!dayData.exercises[ex.id];
+      return `
+        <div class="ex-card ${done ? 'done' : ''}" data-ex-id="${ex.id}">
+          <div class="check-box">${done ? '✓' : ''}</div>
+          <div style="flex:1; min-width:0;">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-spec">${ex.spec}</div>
+            <div class="ex-desc">${ex.desc}</div>
+            <div class="ex-warn">注意：${ex.warn}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderPlay() {
+    const dayData = ensureDay(currentDate);
+    document.querySelectorAll('#playFilters .filter-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.pcat === playFilter);
+    });
+
+    const pickedBox = document.getElementById('todayPickedBox');
+    if (dayData.playedIds.length) {
+      const names = dayData.playedIds.map(id => (PLAY_IDEAS.find(x => x.id === id) || {}).title).filter(Boolean);
+      pickedBox.style.display = 'block';
+      pickedBox.innerHTML = `<strong>今天已选陪玩（${names.length}）：</strong>${names.join('、')}`;
+    } else {
+      pickedBox.style.display = 'none';
+    }
+
+    const items = playFilter === 'ALL' ? PLAY_IDEAS : PLAY_IDEAS.filter(x => x.cat === playFilter);
+    document.getElementById('playGrid').innerHTML = items.map(item => {
+      const picked = dayData.playedIds.includes(item.id);
+      return `
+        <div class="play-card ${picked ? 'picked' : ''}">
+          <div>
+            <div class="play-cat">${item.cat}</div>
+            <div class="play-title">${item.title}</div>
+            <div class="play-desc">${item.desc}</div>
+          </div>
+          <button class="btn ${picked ? 'btn-primary' : 'btn-soft'} btn-sm" data-play-id="${item.id}">
+            ${picked ? '✓ 今天已选' : '今天玩这个'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderStats() {
+    // Last 7 days ending at currentDate
+    const end = parseDate(currentDate);
+    const days7 = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(end);
+      d.setDate(d.getDate() - i);
+      const ds = formatDate(d);
+      const rec = db.days[ds];
+      const meta = getDayMeta(ds);
+      const water = rec ? rec.waterMorning.filter(Boolean).length + rec.waterAfternoon.filter(Boolean).length : 0;
+      const stand = rec ? rec.standing.reduce((s, x) => s + (x.mins || 0), 0) : 0;
+      const tasks = getTasksForDay(meta, rec || { weekendMode: 'home' });
+      const taskDone = rec ? tasks.filter(t => rec.tasks && rec.tasks[t.id]).length : 0;
+      const workoutDone = rec ? !!(rec.tasks && rec.tasks.t_work) : false;
+      days7.push({
+        ds,
+        label: `${d.getMonth() + 1}/${d.getDate()}`,
+        water,
+        stand,
+        taskDone,
+        taskTotal: tasks.length,
+        workoutDone
+      });
+    }
+
+    const avgWater = (days7.reduce((s, x) => s + x.water, 0) / 7).toFixed(1);
+    const avgStand = Math.round(days7.reduce((s, x) => s + x.stand, 0) / 7);
+    const workoutDays = days7.filter(x => x.workoutDone).length;
+    const totalDone = days7.reduce((s, x) => s + x.taskDone, 0);
+    const totalAll = days7.reduce((s, x) => s + x.taskTotal, 0);
+    const pct = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi"><div class="kpi-val">${avgWater} 杯</div><div class="kpi-lbl">7日平均喝水</div></div>
+      <div class="kpi"><div class="kpi-val">${avgStand} 分钟</div><div class="kpi-lbl">7日平均站立</div></div>
+      <div class="kpi"><div class="kpi-val">${workoutDays} 天</div><div class="kpi-lbl">7日完成锻炼</div></div>
+      <div class="kpi"><div class="kpi-val">${pct}%</div><div class="kpi-lbl">作息完成率</div></div>
+    `;
+
+    // Pure SVG bar chart
+    const W = 560, H = 180, padL = 26, padB = 26, padT = 14, maxVal = Math.max(8, ...days7.map(d => Math.max(d.water, d.stand / 10)));
+    const barGroupW = (W - padL - 10) / 7;
+    const chartH = H - padB - padT;
+
+    const bars = days7.map((d, i) => {
+      const gx = padL + i * barGroupW;
+      const wh = (d.water / maxVal) * chartH;
+      const sh = ((d.stand / 10) / maxVal) * chartH;
+      const bw = Math.min(18, barGroupW * 0.28);
+      return `
+        <rect x="${gx + barGroupW * 0.18}" y="${padT + chartH - wh}" width="${bw}" height="${wh}" rx="4" fill="#3a7ca5"></rect>
+        <rect x="${gx + barGroupW * 0.18 + bw + 4}" y="${padT + chartH - sh}" width="${bw}" height="${sh}" rx="4" fill="#2f6f62"></rect>
+        <text x="${gx + barGroupW * 0.5}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#66706a">${d.label}</text>
+      `;
+    }).join('');
+
+    document.getElementById('chartBox').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+        <line x1="${padL}" y1="${padT + chartH}" x2="${W - 6}" y2="${padT + chartH}" stroke="#e3dfd5" stroke-width="1.5"/>
+        ${[0, 4, 8].map(v => {
+          const y = padT + chartH - (v / maxVal) * chartH;
+          return `<text x="2" y="${y + 4}" font-size="10" fill="#8b948e">${v}</text>`;
+        }).join('')}
+        ${bars}
+      </svg>
+    `;
+
+    // History table
+    const keys = Object.keys(db.days).sort().reverse().slice(0, 30);
+    const body = document.getElementById('historyBody');
+    if (!keys.length) {
+      body.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted); text-align:center;">暂无记录，先去「今日打卡」点一杯水试试吧</td></tr>`;
+    } else {
+      body.innerHTML = keys.map(ds => {
+        const rec = db.days[ds];
+        const meta = getDayMeta(ds);
+        const w = rec.waterMorning.filter(Boolean).length + rec.waterAfternoon.filter(Boolean).length;
+        const st = rec.standing.reduce((s, x) => s + (x.mins || 0), 0);
+        const tasks = getTasksForDay(meta, rec);
+        const td = tasks.filter(t => rec.tasks && rec.tasks[t.id]).length;
+        const wd = rec.tasks && rec.tasks.t_work ? `✓ ${meta.workoutShort}` : '-';
+        const plays = (rec.playedIds || []).map(id => (PLAY_IDEAS.find(p => p.id === id) || {}).title).filter(Boolean).join('、');
+        const info = [plays ? `玩：${plays}` : '', rec.note ? rec.note.slice(0, 36) : ''].filter(Boolean).join(' | ') || '-';
+        return `
+          <tr>
+            <td><strong>${ds.slice(5)}</strong> ${meta.weekdayName}</td>
+            <td>${w}/8 杯</td>
+            <td>${st} 分</td>
+            <td>${wd}</td>
+            <td>${td}/${tasks.length}</td>
+            <td style="color:var(--text-muted); max-width:180px;">${info}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderWater();
+    renderStanding();
+    renderTimeline();
+    renderNote();
+    renderWorkout();
+    renderPlay();
+    renderStats();
+  }
+
+  function mergeDatabases(incoming) {
+    if (!incoming || typeof incoming !== 'object' || !incoming.days) return 0;
+    let mergedCount = 0;
+    Object.keys(incoming.days).forEach(ds => {
+      const inc = incoming.days[ds];
+      if (!inc || typeof inc !== 'object') return;
+      if (!db.days[ds]) {
+        db.days[ds] = inc;
+        mergedCount++;
+        return;
+      }
+      const cur = db.days[ds];
+      // Merge water slots (keep whichever has a timestamp)
+      ['waterMorning', 'waterAfternoon'].forEach(k => {
+        if (Array.isArray(inc[k])) {
+          cur[k] = cur[k] || [null, null, null, null];
+          for (let i = 0; i < 4; i++) {
+            if (!cur[k][i] && inc[k][i]) cur[k][i] = inc[k][i];
+          }
+        }
+      });
+      // Merge tasks
+      cur.tasks = Object.assign({}, inc.tasks || {}, cur.tasks || {});
+      // Merge exercises
+      cur.exercises = Object.assign({}, inc.exercises || {}, cur.exercises || {});
+      // Merge playedIds
+      cur.playedIds = Array.from(new Set([...(cur.playedIds || []), ...(inc.playedIds || [])]));
+      // Merge standing (by id)
+      if (Array.isArray(inc.standing)) {
+        cur.standing = cur.standing || [];
+        inc.standing.forEach(s => {
+          const existing = cur.standing.find(x => x.id === s.id);
+          if (!existing) cur.standing.push(s);
+          else if ((s.mins || 0) > (existing.mins || 0) || (!existing.start && s.start)) {
+            Object.assign(existing, s);
+          }
+        });
+      }
+      // Merge note
+      if (!cur.note && inc.note) cur.note = inc.note;
+      else if (cur.note && inc.note && !cur.note.includes(inc.note)) {
+        cur.note = `${cur.note}\n${inc.note}`;
+      }
+      mergedCount++;
+    });
+    saveDb();
+    return mergedCount;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('同步码已复制，发到微信另一端粘贴即可')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('同步码已复制');
+    } catch (e) {
+      showToast('请手动点导出 JSON 备份');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Event listeners
+  document.getElementById('btnPrevDay').addEventListener('click', () => {
+    const d = parseDate(currentDate);
+    d.setDate(d.getDate() - 1);
+    currentDate = formatDate(d);
+    selectedWorkoutTab = getDayMeta(currentDate).workoutType;
+    renderAll();
+  });
+
+  document.getElementById('btnNextDay').addEventListener('click', () => {
+    const d = parseDate(currentDate);
+    d.setDate(d.getDate() + 1);
+    currentDate = formatDate(d);
+    selectedWorkoutTab = getDayMeta(currentDate).workoutType;
+    renderAll();
+  });
+
+  document.getElementById('btnToday').addEventListener('click', () => {
+    currentDate = formatDate(new Date());
+    selectedWorkoutTab = getDayMeta(currentDate).workoutType;
+    renderAll();
+  });
+
+  // Water clicks
+  document.getElementById('view-today').addEventListener('click', (e) => {
+    const wb = e.target.closest('.water-btn');
+    if (wb) {
+      const period = wb.dataset.period;
+      const idx = Number(wb.dataset.idx);
+      const dayData = ensureDay(currentDate);
+      if (dayData[period][idx]) {
+        dayData[period][idx] = null;
+        showToast('已取消该杯记录');
+      } else {
+        const t = nowHHMM();
+        dayData[period][idx] = t;
+        showToast(`已记录喝水时间 ${t}`);
+      }
+      saveDb();
+      renderWater();
+      renderStats();
+      return;
+    }
+
+    // Standing desk actions
+    const sb = e.target.closest('[data-stand-action]');
+    if (sb) {
+      const action = sb.dataset.standAction;
+      const idx = Number(sb.dataset.idx);
+      const dayData = ensureDay(currentDate);
+      const slot = dayData.standing[idx];
+      if (!slot) return;
+      if (action === 'start') {
+        slot.start = nowHHMM();
+        slot.end = null;
+        slot.mins = 0;
+        slot.startTs = Date.now();
+        showToast(`${slot.label} 已开始：${slot.start}`);
+      } else if (action === 'finish') {
+        slot.end = nowHHMM();
+        if (slot.startTs) {
+          slot.mins = Math.max(1, Math.round((Date.now() - slot.startTs) / 60000));
+        } else {
+          const [sh, sm] = slot.start.split(':').map(Number);
+          const [eh, em] = slot.end.split(':').map(Number);
+          slot.mins = Math.max(1, (eh * 60 + em) - (sh * 60 + sm));
+        }
+        slot.startTs = null;
+        showToast(`${slot.label} 完成，站立 ${slot.mins} 分钟`);
+      } else if (action === 'reset') {
+        slot.start = null;
+        slot.end = null;
+        slot.mins = 0;
+        slot.startTs = null;
+        showToast(`已重置 ${slot.label}`);
+      }
+      saveDb();
+      renderStanding();
+      renderStats();
+      return;
+    }
+
+    // Timeline check
+    const ti = e.target.closest('.task-item');
+    if (ti) {
+      const tid = ti.dataset.taskId;
+      const dayData = ensureDay(currentDate);
+      if (dayData.tasks[tid]) {
+        delete dayData.tasks[tid];
+      } else {
+        dayData.tasks[tid] = nowHHMM();
+      }
+      saveDb();
+      renderHeader();
+      renderTimeline();
+      renderStats();
+      return;
+    }
+
+    // Weekend mode toggle
+    const wm = e.target.closest('.mode-pill');
+    if (wm) {
+      const dayData = ensureDay(currentDate);
+      dayData.weekendMode = wm.dataset.wmode;
+      saveDb();
+      renderHeader();
+      renderTimeline();
+    }
+  });
+
+  document.getElementById('btnAddStand').addEventListener('click', () => {
+    const dayData = ensureDay(currentDate);
+    const n = dayData.standing.length + 1;
+    dayData.standing.push({ id: `s_${Date.now()}`, label: `加练站立 ${n}`, start: null, end: null, mins: 0, startTs: null });
+    saveDb();
+    renderStanding();
+    showToast('已增加一次站立记录');
+  });
+
+  document.getElementById('dailyNote').addEventListener('input', (e) => {
+    const dayData = ensureDay(currentDate);
+    dayData.note = e.target.value;
+    saveDb();
+  });
+
+  // Workout tab & exercises
+  document.getElementById('workoutTabs').addEventListener('click', (e) => {
+    const p = e.target.closest('.filter-pill');
+    if (!p) return;
+    selectedWorkoutTab = p.dataset.wtype;
+    renderWorkout();
+  });
+
+  document.getElementById('exerciseList').addEventListener('click', (e) => {
+    const card = e.target.closest('.ex-card');
+    if (!card) return;
+    const id = card.dataset.exId;
+    const dayData = ensureDay(currentDate);
+    dayData.exercises[id] = !dayData.exercises[id];
+    saveDb();
+    renderWorkout();
+  });
+
+  // Rest timer
+  function startRest(seconds) {
+    if (restInterval) clearInterval(restInterval);
+    restRemaining = seconds;
+    const update = () => {
+      document.getElementById('restDisplay').textContent = `00:${pad(restRemaining)}`;
+      if (restRemaining <= 0) {
+        clearInterval(restInterval);
+        restInterval = null;
+        showToast('休息结束，继续下一组！');
+      }
+      restRemaining--;
+    };
+    update();
+    restInterval = setInterval(update, 1000);
+  }
+  document.getElementById('btnRest30').addEventListener('click', () => startRest(30));
+  document.getElementById('btnRest60').addEventListener('click', () => startRest(60));
+  document.getElementById('btnRestStop').addEventListener('click', () => {
+    if (restInterval) clearInterval(restInterval);
+    restInterval = null;
+    document.getElementById('restDisplay').textContent = '00:00';
+  });
+
+  // Play menu
+  document.getElementById('playFilters').addEventListener('click', (e) => {
+    const p = e.target.closest('.filter-pill');
+    if (!p) return;
+    playFilter = p.dataset.pcat;
+    renderPlay();
+  });
+
+  document.getElementById('playGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-play-id]');
+    if (!btn) return;
+    const id = btn.dataset.playId;
+    const dayData = ensureDay(currentDate);
+    const idx = dayData.playedIds.indexOf(id);
+    if (idx >= 0) dayData.playedIds.splice(idx, 1);
+    else dayData.playedIds.push(id);
+    saveDb();
+    renderPlay();
+    renderStats();
+  });
+
+  document.getElementById('btnRandomPlay').addEventListener('click', () => {
+    const pool = playFilter === 'ALL' ? PLAY_IDEAS : PLAY_IDEAS.filter(x => x.cat === playFilter);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!pick) return;
+    const dayData = ensureDay(currentDate);
+    if (!dayData.playedIds.includes(pick.id)) dayData.playedIds.push(pick.id);
+    saveDb();
+    renderPlay();
+    renderStats();
+    showToast(`今天抽中：${pick.title}`);
+  });
+
+  // Sync & Export
+  document.getElementById('btnCopySync').addEventListener('click', () => {
+    copyText(JSON.stringify(db));
+  });
+
+  document.getElementById('btnMergeSync').addEventListener('click', () => {
+    const txt = document.getElementById('syncTextArea').value.trim();
+    if (!txt) {
+      showToast('请先粘贴另一台设备的同步码');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(txt);
+      const n = mergeDatabases(parsed);
+      document.getElementById('syncTextArea').value = '';
+      renderAll();
+      showToast(`已成功合并 ${n} 天的数据`);
+    } catch (e) {
+      showToast('同步码格式不对，请完整复制粘贴');
+    }
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `梨子打卡备份_${currentDate}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出 JSON 备份文件');
+  });
+
+  document.getElementById('btnImportJsonBtn').addEventListener('click', () => {
+    document.getElementById('importFileInput').click();
+  });
+
+  document.getElementById('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const n = mergeDatabases(parsed);
+        renderAll();
+        showToast(`已合并导入 ${n} 天的数据`);
+      } catch (err) {
+        showToast('读取 JSON 文件失败');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const header = ['日期', '星期', '喝水杯数', '喝水量mL', '上午喝水时间', '下午喝水时间', '站立总分钟', '完成锻炼', '作息完成数', '陪玩项目', '备注'];
+    const rows = Object.keys(db.days).sort().map(ds => {
+      const r = db.days[ds];
+      const meta = getDayMeta(ds);
+      const wm = r.waterMorning.filter(Boolean);
+      const wa = r.waterAfternoon.filter(Boolean);
+      const totalW = wm.length + wa.length;
+      const st = r.standing.reduce((s, x) => s + (x.mins || 0), 0);
+      const wd = r.tasks && r.tasks.t_work ? meta.workoutShort : '';
+      const td = Object.keys(r.tasks || {}).length;
+      const plays = (r.playedIds || []).map(id => (PLAY_IDEAS.find(p => p.id === id) || {}).title).filter(Boolean).join('/');
+      const note = (r.note || '').replace(/\n/g, ' ').replace(/"/g, '""');
+      return [ds, meta.weekdayName, totalW, totalW * 300, wm.join('/'), wa.join('/'), st, wd, td, plays, `"${note}"`].join(',');
+    });
+    const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `梨子健康打卡数据_${currentDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出 CSV 表格');
+  });
+
+  document.getElementById('btnClearData').addEventListener('click', () => {
+    openConfirm('清空本地记录', '确认清空当前设备上的所有历史打卡数据吗？建议先点「导出 JSON 备份」。', () => {
+      db = { days: {} };
+      saveDb();
+      renderAll();
+      showToast('已清空本地数据');
+    });
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('show');
+    pendingConfirmFn = null;
+  });
+  document.getElementById('modalOk').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('show');
+    if (pendingConfirmFn) pendingConfirmFn();
+    pendingConfirmFn = null;
+  });
+
+  // Navigation tabs
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
+      if (tab === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Init
+  renderAll();
+})();
+</script>
+</body>
+</html>
